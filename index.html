@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6">
+    <title>ENT Gallery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="icon" href="https://taplink.st/a/7/7/3/5/51cde8.svg?4gir" type="image/x-icon">
+    <style>
+        .gallery {
+            margin: 0 auto;
+            column-count: 2; 
+            column-gap: 1rem; 
+        }
+        .gallery-item {
+            break-inside: avoid; 
+            margin-bottom: 1rem; 
+            position: relative; 
+        }
+        .gallery img {
+            width: 100%;
+            border-radius: 1.5rem; 
+            display: block;
+            object-fit: cover; 
+            cursor: pointer; 
+        }
+        .edit-delete-buttons {
+            display: none; 
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 5px;
+            padding: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .gallery-item img {
+            transition: opacity 0.3s ease-in-out; /* Animasi perubahan transparansi */
+        }
+        .gallery-item:hover img {
+            opacity: 0.7; 
+        }
+
+        .gallery-item {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .gallery-item:hover .edit-delete-buttons {
+            display: block; /* Tampilkan tombol saat hover */
+            z-index: 2;
+        }
+        @media (min-width: 640px) { 
+            .gallery {
+                column-count: 2; 
+            }
+        }
+        @media (min-width: 700px) { 
+            .gallery {
+                column-count: 3; 
+            }
+        }
+        @media (min-width: 1024px) { 
+            .gallery {
+                column-count: 4; 
+            }
+        }
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.7); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            width: 100%;
+            max-width: 800px; 
+            border-radius: 12px; 
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .hero {
+            position: relative; 
+            background-image: url('storage/photos/IMG_9834.JPG');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            color: white;
+            border-radius: 1.5rem;
+        }
+        .hero::before {
+            content: ""; 
+            position: absolute; 
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5); /* Warna hitam dengan transparansi 50% */
+            border-radius: 1.2rem; /* Pastikan border-radius sama dengan .hero */
+            z-index: 1; /* Pastikan overlay berada di atas gambar */
+
+        }
+        .hero > div {
+            position: relative; 
+            z-index: 2; 
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .pagination li {
+            margin: 0 0.5rem;
+        }
+
+        .pagination a {
+            padding: 0.5rem 1rem;
+            background-color: #007bff;
+            color: white;
+            border-radius: 0.25rem;
+            text-decoration: none;
+        }
+
+        .pagination .disabled {
+            background-color: #e0e0e0;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white sticky top-0 z-10">
+    <div class="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-20">
+            <div class="flex items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="http://localhost">
+                        <img src="https://taplink.st/a/7/7/3/5/51cde8.svg?4" alt="Logo" class="h-16 w-16">
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <!-- Navigation Links -->
+                <a href="http://localhost" class="text-gray-700 hover:text-gray-900 mx-2 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                <a href="#upload" class="bg-custom-blue text-white hover:bg-blue-600 mx-2 px-3 py-2 rounded-md text-sm font-medium" onclick="smoothScroll(event)">Upload Photo</a> <!-- Updated Upload button -->
+            </div>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .bg-custom-blue {
+        background-color: #3B70AD;
+    }
+</style>
+        <div class="max-w-screen-lg mx-auto px-4 lg:px-8">
+            <div class="relative h-60 lg:h-96 bg-cover bg-center rounded-2xl flex items-end text-white p-10 hero">
+                <div>
+                    <h1 class="text-2xl md:text-4xl font-bold">Memperindah Kegiatan Dibayar Dengan Hasilnya</h1>
+                    <p class="mt-2">EEPIS News And Network Team</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center py-8">
+                <h2 class="text-2xl font-bold">Gallery</h2>
+                <p class="text-lg font-light text-center md:text-right">Discover beauty from your own perspective</p>
+            </div>
+
+            <div class="gallery p-4 mb-6 mx-4">
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/9xq6KNA5wuGMYjyaxzS3GTh0JxFltzH6ByUv5Zcb.jpg" alt="studi-banding-ent-crews-x-upn-televisi" onclick="openModal('http://localhost/storage/photos/9xq6KNA5wuGMYjyaxzS3GTh0JxFltzH6ByUv5Zcb.jpg', 'Studi Banding ENT Crews X UPN Televisi', 'Studi Banding ENT Crews X UPN Televisi')">
+                    <p class="text-center mt-2">Studi Banding ENT Crews X UPN Televisi</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('36', 'Studi Banding ENT Crews X UPN Televisi', 'Studi Banding ENT Crews X UPN Televisi', 'http://localhost/storage/photos/9xq6KNA5wuGMYjyaxzS3GTh0JxFltzH6ByUv5Zcb.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/36" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/z3sgOcgYPDf5TMzG5v1Nm9HU6sPqZGdchwpZYlyp.png" alt="sesuatu-yang-berwarna-cokelat" onclick="openModal('http://localhost/storage/photos/z3sgOcgYPDf5TMzG5v1Nm9HU6sPqZGdchwpZYlyp.png', 'Sesuatu yang berwarna cokelat', 'Terlihat manis, elegan, dan menawan')">
+                    <p class="text-center mt-2">Sesuatu yang berwarna cokelat</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('35', 'Sesuatu yang berwarna cokelat', 'Terlihat manis, elegan, dan menawan', 'http://localhost/storage/photos/z3sgOcgYPDf5TMzG5v1Nm9HU6sPqZGdchwpZYlyp.png')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/35" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/mUXsty61xLuOqDItxjjIf9BUfrCF16pvW3M7w16V.png" alt="sekumpulan-keycaps" onclick="openModal('http://localhost/storage/photos/mUXsty61xLuOqDItxjjIf9BUfrCF16pvW3M7w16V.png', 'Sekumpulan Keycaps', 'Keycaps dari keyboard putih bersih seperti susu')">
+                    <p class="text-center mt-2">Sekumpulan Keycaps</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('34', 'Sekumpulan Keycaps', 'Keycaps dari keyboard putih bersih seperti susu', 'http://localhost/storage/photos/mUXsty61xLuOqDItxjjIf9BUfrCF16pvW3M7w16V.png')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/34" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/7UEzl5QQnCrvYXUld0L5EVJioAksmtL0Wjr7hP6K.png" alt="ada-lubang-di-jalan" onclick="openModal('http://localhost/storage/photos/7UEzl5QQnCrvYXUld0L5EVJioAksmtL0Wjr7hP6K.png', 'Ada Lubang di Jalan', 'Rambu tanda seru yang membuat segala orang yang melewatinya langsung terbelalak, dikarenakan ada lubang')">
+                    <p class="text-center mt-2">Ada Lubang di Jalan</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('33', 'Ada Lubang di Jalan', 'Rambu tanda seru yang membuat segala orang yang melewatinya langsung terbelalak, dikarenakan ada lubang', 'http://localhost/storage/photos/7UEzl5QQnCrvYXUld0L5EVJioAksmtL0Wjr7hP6K.png')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/33" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/CeolkWqW4uLDe4mk25oGkl165m6WJjwGceAdFtIo.jpg" alt="sayonara" onclick="openModal('http://localhost/storage/photos/CeolkWqW4uLDe4mk25oGkl165m6WJjwGceAdFtIo.jpg', 'Sayonara', 'Neo berpisah dengan temannya ketika ingin pulang ke kampung halaman')">
+                    <p class="text-center mt-2">Sayonara</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('32', 'Sayonara', 'Neo berpisah dengan temannya ketika ingin pulang ke kampung halaman', 'http://localhost/storage/photos/CeolkWqW4uLDe4mk25oGkl165m6WJjwGceAdFtIo.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/32" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/WTVKNAv1AiYkDxhE6XJmjcTJApsMRiE1hcwheNm4.jpg" alt="di-kafe-berdua" onclick="openModal('http://localhost/storage/photos/WTVKNAv1AiYkDxhE6XJmjcTJApsMRiE1hcwheNm4.jpg', 'Di Kafe Berdua', 'Neo dan temannya sedang berada di cafe sembari menikmati secangkir kopi')">
+                    <p class="text-center mt-2">Di Kafe Berdua</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('31', 'Di Kafe Berdua', 'Neo dan temannya sedang berada di cafe sembari menikmati secangkir kopi', 'http://localhost/storage/photos/WTVKNAv1AiYkDxhE6XJmjcTJApsMRiE1hcwheNm4.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/31" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/ss6O3QivJm7rdYZWrLvkWH7hZDnVsnL2YMUFzaZz.jpg" alt="apakah-ini-air" onclick="openModal('http://localhost/storage/photos/ss6O3QivJm7rdYZWrLvkWH7hZDnVsnL2YMUFzaZz.jpg', 'Apakah ini air?', 'Neo sedang menyentuh permukaan air di bawah telapak kakinya')">
+                    <p class="text-center mt-2">Apakah ini air?</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('30', 'Apakah ini air?', 'Neo sedang menyentuh permukaan air di bawah telapak kakinya', 'http://localhost/storage/photos/ss6O3QivJm7rdYZWrLvkWH7hZDnVsnL2YMUFzaZz.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/30" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/QG5HUoLs7IOCQdx9KTUkspAE6OsN8cBgF8y9j4Zv.jpg" alt="mengintip-ke-dalam-rumah" onclick="openModal('http://localhost/storage/photos/QG5HUoLs7IOCQdx9KTUkspAE6OsN8cBgF8y9j4Zv.jpg', 'Mengintip ke dalam rumah', 'Neo sedang mengintip ke arah dalam rumahnya')">
+                    <p class="text-center mt-2">Mengintip ke dalam rumah</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('29', 'Mengintip ke dalam rumah', 'Neo sedang mengintip ke arah dalam rumahnya', 'http://localhost/storage/photos/QG5HUoLs7IOCQdx9KTUkspAE6OsN8cBgF8y9j4Zv.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/29" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/jFogHcqgaL5A18oFLJpk588g1NmKyvkwOg7H7B4P.jpg" alt="sejenak-bersimpuh-dari-aktivitas" onclick="openModal('http://localhost/storage/photos/jFogHcqgaL5A18oFLJpk588g1NmKyvkwOg7H7B4P.jpg', 'Sejenak Bersimpuh dari Aktivitas', 'Sedang duduk berhadapan untuk saling istirahat sejenak dari padatnya aktivitas')">
+                    <p class="text-center mt-2">Sejenak Bersimpuh dari Aktivitas</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('28', 'Sejenak Bersimpuh dari Aktivitas', 'Sedang duduk berhadapan untuk saling istirahat sejenak dari padatnya aktivitas', 'http://localhost/storage/photos/jFogHcqgaL5A18oFLJpk588g1NmKyvkwOg7H7B4P.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/28" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/ZP5VZZn7LorDF8pKMnmXrTjoqA2rWDUBVh5V4AOm.jpg" alt="pentol" onclick="openModal('http://localhost/storage/photos/ZP5VZZn7LorDF8pKMnmXrTjoqA2rWDUBVh5V4AOm.jpg', 'Pentol', 'Para mahasiswa yang sedang membeli pentol di depan kampus')">
+                    <p class="text-center mt-2">Pentol</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('27', 'Pentol', 'Para mahasiswa yang sedang membeli pentol di depan kampus', 'http://localhost/storage/photos/ZP5VZZn7LorDF8pKMnmXrTjoqA2rWDUBVh5V4AOm.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/27" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/seaTJeQ4LYDhCxMFmX6TvMIeDklqsd9JZUz0RbX6.jpg" alt="penyambut-yang-siaga" onclick="openModal('http://localhost/storage/photos/seaTJeQ4LYDhCxMFmX6TvMIeDklqsd9JZUz0RbX6.jpg', 'Penyambut yang siaga', 'Satuan pengaman yang selalu menyambut tamu saat datang ke tempatnya sekaligus tetap siaga untuk menjaga')">
+                    <p class="text-center mt-2">Penyambut yang siaga</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('26', 'Penyambut yang siaga', 'Satuan pengaman yang selalu menyambut tamu saat datang ke tempatnya sekaligus tetap siaga untuk menjaga', 'http://localhost/storage/photos/seaTJeQ4LYDhCxMFmX6TvMIeDklqsd9JZUz0RbX6.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/26" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/JAvdDHnBmVKMI0SVX2tOHUkHotCGsMaL7uLAcR4x.jpg" alt="parkir" onclick="openModal('http://localhost/storage/photos/JAvdDHnBmVKMI0SVX2tOHUkHotCGsMaL7uLAcR4x.jpg', 'Parkir', 'Lalu lalang di parkiran ketika ada dosen yang keluar dan masuk parkir')">
+                    <p class="text-center mt-2">Parkir</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('25', 'Parkir', 'Lalu lalang di parkiran ketika ada dosen yang keluar dan masuk parkir', 'http://localhost/storage/photos/JAvdDHnBmVKMI0SVX2tOHUkHotCGsMaL7uLAcR4x.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/25" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/HrCpT5WunCDA470TDAsvMBecIEZ5AK5seRCFxEoE.jpg" alt="dosen-juga-butuh-jajan" onclick="openModal('http://localhost/storage/photos/HrCpT5WunCDA470TDAsvMBecIEZ5AK5seRCFxEoE.jpg', 'Dosen Juga Butuh Jajan', 'Seorang Tendik Politeknik Elektronika Negeri Surabaya sedang membeli jajan di kampus PENS')">
+                    <p class="text-center mt-2">Dosen Juga Butuh Jajan</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('24', 'Dosen Juga Butuh Jajan', 'Seorang Tendik Politeknik Elektronika Negeri Surabaya sedang membeli jajan di kampus PENS', 'http://localhost/storage/photos/HrCpT5WunCDA470TDAsvMBecIEZ5AK5seRCFxEoE.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/24" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/i93wOT4Niptjvq44d01en5IqdEhqB6WIoDfus882.jpg" alt="tunduk-di-sela-sela-istirahat" onclick="openModal('http://localhost/storage/photos/i93wOT4Niptjvq44d01en5IqdEhqB6WIoDfus882.jpg', 'Tunduk di sela-sela istirahat', 'Kesibukan kuliah yang begitu padatnya tetaplah harus menyempurnakan diri untuk dapat ibadah kepada Yang Maha Kuasa')">
+                    <p class="text-center mt-2">Tunduk di sela-sela istirahat</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('23', 'Tunduk di sela-sela istirahat', 'Kesibukan kuliah yang begitu padatnya tetaplah harus menyempurnakan diri untuk dapat ibadah kepada Yang Maha Kuasa', 'http://localhost/storage/photos/i93wOT4Niptjvq44d01en5IqdEhqB6WIoDfus882.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/23" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/UZVcPMSn2vCDxQzggvSyhTwVOjpry948fqsRNcfj.jpg" alt="beriringan-seirama-dengan-teman-sebaya" onclick="openModal('http://localhost/storage/photos/UZVcPMSn2vCDxQzggvSyhTwVOjpry948fqsRNcfj.jpg', 'Beriringan seirama dengan teman sebaya', 'Sebuah perkumpulan kecil yang selalu berjalan bersama di perkuliahan yang membawa kebahagiaan dan tenang saat bercengkrama')">
+                    <p class="text-center mt-2">Beriringan seirama dengan teman sebaya</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('22', 'Beriringan seirama dengan teman sebaya', 'Sebuah perkumpulan kecil yang selalu berjalan bersama di perkuliahan yang membawa kebahagiaan dan tenang saat bercengkrama', 'http://localhost/storage/photos/UZVcPMSn2vCDxQzggvSyhTwVOjpry948fqsRNcfj.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/22" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/jurh6zpyt8ikT0XyB6cWWzqox6j5k425Wf454Kyi.jpg" alt="masuk-parkir" onclick="openModal('http://localhost/storage/photos/jurh6zpyt8ikT0XyB6cWWzqox6j5k425Wf454Kyi.jpg', 'Masuk Parkir', 'Seorang Mahasiswa sedang masuk ke parkiran dengan Tap KTM terlebih dahulu')">
+                    <p class="text-center mt-2">Masuk Parkir</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('21', 'Masuk Parkir', 'Seorang Mahasiswa sedang masuk ke parkiran dengan Tap KTM terlebih dahulu', 'http://localhost/storage/photos/jurh6zpyt8ikT0XyB6cWWzqox6j5k425Wf454Kyi.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/21" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/eo0SEDeiGqHHdGeuFT2uurdo1Y3T7Mc2nVS0iPcG.jpg" alt="mengisi-energi-untuk-otak-mencerna" onclick="openModal('http://localhost/storage/photos/eo0SEDeiGqHHdGeuFT2uurdo1Y3T7Mc2nVS0iPcG.jpg', 'Mengisi energi untuk Otak Mencerna', 'Mahasiswa pada jam istirahatnya yang memesan seporsi energi lezat untuk disantapnya agar dapat lanjut perang dengan kuliah')">
+                    <p class="text-center mt-2">Mengisi energi untuk Otak Mencerna</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('20', 'Mengisi energi untuk Otak Mencerna', 'Mahasiswa pada jam istirahatnya yang memesan seporsi energi lezat untuk disantapnya agar dapat lanjut perang dengan kuliah', 'http://localhost/storage/photos/eo0SEDeiGqHHdGeuFT2uurdo1Y3T7Mc2nVS0iPcG.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/20" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/T4XPIAv3B7GEiVjENNPAj04A7SVot3Bgj4oWEhjW.jpg" alt="datang-kuliah" onclick="openModal('http://localhost/storage/photos/T4XPIAv3B7GEiVjENNPAj04A7SVot3Bgj4oWEhjW.jpg', 'Datang Kuliah', 'Susana kampus yang ramai datang mahasiswa ketika jam masuk kuliah')">
+                    <p class="text-center mt-2">Datang Kuliah</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('19', 'Datang Kuliah', 'Susana kampus yang ramai datang mahasiswa ketika jam masuk kuliah', 'http://localhost/storage/photos/T4XPIAv3B7GEiVjENNPAj04A7SVot3Bgj4oWEhjW.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/19" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/EARWlCPRKO5uuESpauHwevn243oDqe1wgQk4aS0P.jpg" alt="kembali-pulang" onclick="openModal('http://localhost/storage/photos/EARWlCPRKO5uuESpauHwevn243oDqe1wgQk4aS0P.jpg', 'Kembali Pulang', 'Seorang mahasiswa yang sedang mengendarai motornya keluar dari parkiran untuk kembali pulang.')">
+                    <p class="text-center mt-2">Kembali Pulang</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('18', 'Kembali Pulang', 'Seorang mahasiswa yang sedang mengendarai motornya keluar dari parkiran untuk kembali pulang.', 'http://localhost/storage/photos/EARWlCPRKO5uuESpauHwevn243oDqe1wgQk4aS0P.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/18" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                                <div class="gallery-item">
+                    <img src="http://localhost/storage/photos/hp5mFdeB4dhjpNuuAom0fBi9Mk4mGq44XoUIbu9N.jpg" alt="kerja-kelompok" onclick="openModal('http://localhost/storage/photos/hp5mFdeB4dhjpNuuAom0fBi9Mk4mGq44XoUIbu9N.jpg', 'Kerja Kelompok', 'Sekumpulan mahasiwa yang sedang mengerjakan tugas bersama di gedung SAW')">
+                    <p class="text-center mt-2">Kerja Kelompok</p>
+                    <div class="edit-delete-buttons">
+                        <button class="text-white px-2 pt-1 rounded-md" onclick="openEditModal('17', 'Kerja Kelompok', 'Sekumpulan mahasiwa yang sedang mengerjakan tugas bersama di gedung SAW', 'http://localhost/storage/photos/hp5mFdeB4dhjpNuuAom0fBi9Mk4mGq44XoUIbu9N.jpg')">
+                            <box-icon name='edit-alt'></box-icon>
+                        </button>
+                        <form action="http://localhost/photos/17" method="POST" style="display:inline;">
+                            <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-white px-2 pt-1 rounded-md" onclick="return confirm('Anda yakin ingin menghapus foto ini?')">
+                                <box-icon name='trash'></box-icon>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                            </div>
+
+        <!-- Pagination Links -->
+        <div class="w-full flex justify-center mt-8 mb-16 mx-4">
+            <!-- resources/views/vendor/pagination/bootstrap-4.blade.php -->
+<div class="flex justify-center mt-4">
+    <ul class="pagination">
+                    <li class="disabled"><span class="px-4 py-2 bg-gray-300 text-gray-500">&laquo;</span></li>
+        
+                    
+                                                                        <li class="active"><span class="px-4 py-2 bg-gray-400 text-white">1</span></li>
+                                                                                <li><a href="http://localhost?page=2" class="px-4 py-2" style="background-color: #3B70AD; color: white;">2</a></li>
+                                                        
+                    <li><a href="http://localhost?page=2" class="px-4 py-2" style="background-color: #3B70AD; color: white;">&raquo;</a></li>
+            </ul>
+</div>
+        </div>
+
+        <hr>
+
+        <h3 class="text-2xl py-6 font-bold">Upload Foto</h3>
+        <div class="flex flex-col md:flex-row bg-white rounded-lg mb-14 mt-6" id="upload">
+            <div class="md:w-1/2 lg:pr-4">
+                <h3 class="text-xl font-bold mb-2">Preview Gambar</h3>
+                <div id="imagePlaceholder" class="w-full h-72 bg-gray-200 rounded flex items-center justify-center text-gray-500">
+                    Tidak ada gambar yang dipilih
+                </div>
+                <img id="imagePreview" src="" alt="Preview" class="w-full object-contain rounded hidden max-h-72">
+            </div>
+            <div class="md:w-1/2 lg:pl-4">
+                <form action="http://localhost/photos" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                    <div class="lg:mb-4 my-4">
+                        <label for="title" class="block text-sm font-medium text-gray-700">Judul</label>
+                        <input type="text" id="title" name="title" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50 p-2" value="" required>
+                                            </div>
+                    <div class="mb-4">
+                        <label for="description" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                        <textarea id="description" name="description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50 p-2" required></textarea>
+                                            </div>
+                    <div class="mb-4">
+                        <label for="image" class="block text-sm font-medium text-gray-700">Pilih Foto</label>
+                        <input type="file" id="image" name="image" accept="image/*" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50" onchange="previewImage(event)" required>
+                                            </div>
+                    <button type="submit" class="mt-2 w-full text-white py-2 rounded-md hover:bg-blue-600" style=" background-color: #3B70AD;">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Edit -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <form id="editForm" action="http://localhost/photos/photoId" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_token" value="vd1Mu8ANdj3Q77avBTXrySc8LihzJ7Lb6LVKGtm6" autocomplete="off">                <input type="hidden" name="_method" value="PUT">                <div class="lg:mb-4 my-4">
+                    <label for="editTitle" class="block text-sm font-medium text-gray-700">Judul</label>
+                    <input type="text" id="editTitle" name="title" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50 p-2" value="Kerja Kelompok" required>
+                                    </div>
+                <div class="mb-4">
+                    <label for="editDescription" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                    <textarea id="editDescription" name="description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50 p-2" required>Sekumpulan mahasiwa yang sedang mengerjakan tugas bersama di gedung SAW</textarea>
+                                    </div>
+                <div class="mb-4">
+                    <label for="editImage" class="block text-sm font-medium text-gray-700">Pilih Foto</label>
+                    <input type="file" id="editImage" name="image" accept="image/*" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-opacity-50" onchange="previewEditImage(event)">
+                                    </div>
+                <img id="editImagePreview" src="" alt="Preview" class="w-full object-contain rounded hidden max-h-72 mb-4">
+                <button type="submit" class="mt-2 w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600">Update</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal untuk Show -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="flex">
+                <img id="modalImage" src="" alt="" class="w-1/2 rounded">
+                <div class="ml-4">
+                    <h2 id="modalTitle" class="text-xl font-bold"></h2>
+                    <p id="modalDescription" class="mt-2"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-custom-blue text-white py-6">
+    <div class="max-w-7xl mx-auto text-center">
+        <p class="text-sm">&copy; 2025 EEPIS NEWS AND NETWORK TEAM. All rights reserved.</p>
+    </div>
+</footer>
+
+<style>
+    .bg-custom-blue {
+        background-color: #3B70AD; 
+    }
+</style>
+    <script>
+        function smoothScroll(event) {
+            event.preventDefault();
+            const targetId = event.currentTarget.getAttribute("href");
+            const targetElement = document.querySelector(targetId);
+            targetElement.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('imagePreview');
+                const placeholder = document.getElementById('imagePlaceholder');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                placeholder.style.display = 'none'; 
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function openModal(imageSrc, title, description) {
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDescription').innerText = description;
+            document.getElementById('myModal').style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById('myModal').style.display = "none";
+        }
+
+        function openEditModal(photoId, title, description, imageSrc) {
+            document.getElementById('editTitle').value = title;
+            document.getElementById('editDescription').value = description;
+            document.getElementById('editImagePreview').src = imageSrc; 
+            document.getElementById('editForm').action = "http://localhost/photos" + '/' + photoId;
+            document.getElementById('editModal').style.display = "block";
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = "none";
+        }
+
+        function previewEditImage(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('editImagePreview');
+                img.src = e.target.result; 
+                img.classList.remove('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('myModal')) {
+                closeModal();
+            } else if (event.target == document.getElementById('editModal')) {
+                closeEditModal();
+            }
+        }
+    </script>
+
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+
+</body>
+</html>
